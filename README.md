@@ -128,6 +128,17 @@ Amount and month invariants are enforced with `CHECK` constraints.
 - Goals whose target date has passed and are not complete are marked "Overdue".
 - The dashboard savings card sums the saved amounts across all goals.
 
+## Categories
+
+- Every account starts with 18 seeded categories (4 income, 14 expense).
+- `/categories` lists them by type with usage counts and colour.
+- Add, rename, and recolour categories. The type is fixed after creation because
+  changing it would invalidate existing transactions.
+- A category referenced by transactions, budgets, or recurring payments cannot be
+  deleted. The UI explains why, and the database foreign keys enforce it.
+- Duplicate names per type are rejected (case-insensitive check plus the unique
+  constraint).
+
 ## Recurring payments
 
 - A payment has a name, amount, frequency (weekly/monthly/quarterly/yearly), next
@@ -221,4 +232,5 @@ and deletes them afterwards. It needs `DATABASE_URL` and runs with
 - Phase 7: savings goals (targets, progress, over-saving, overdue) — done
 - Phase 8: recurring payments (schedule, mark paid, pause, reminders) — done
 - Phase 9: hardening (audits, a11y fixes, 404, integration tests, docs) — done
-- Phase 10: deployment guide — not started
+- Phase 11: category management — done
+- Remaining: deployment (Phase 10 guide)
