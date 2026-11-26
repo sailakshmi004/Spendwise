@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { auth } from "@/lib/auth";
+import { firstFieldError } from "@/lib/validation-errors";
 import {
   signInSchema,
   signUpSchema,
@@ -18,21 +19,6 @@ export type AuthResult = {
   error?: string;
   fieldErrors?: Partial<Record<FieldName, string>>;
 };
-
-function collectFieldErrors(
-  issues: readonly { path: PropertyKey[]; message: string }[],
-): AuthResult["fieldErrors"] {
-  const fieldErrors: Partial<Record<FieldName, string>> = {};
-
-  for (const issue of issues) {
-    const key = issue.path[0];
-    if (typeof key === "string" && !(key in fieldErrors)) {
-      fieldErrors[key as FieldName] = issue.message;
-    }
-  }
-
-  return fieldErrors;
-}
 
 function apiErrorCode(error: unknown): string | null {
   if (!(error instanceof APIError)) {
@@ -60,7 +46,7 @@ export async function signUpAction(input: SignUpInput): Promise<AuthResult> {
   const parsed = signUpSchema.safeParse(input);
 
   if (!parsed.success) {
-    return { fieldErrors: collectFieldErrors(parsed.error.issues) };
+    return { fieldErrors: firstFieldError<FieldName>(parsed.error.issues) };
   }
 
   const { name, email, password } = parsed.data;
@@ -93,7 +79,7 @@ export async function signInAction(input: SignInInput): Promise<AuthResult> {
   const parsed = signInSchema.safeParse(input);
 
   if (!parsed.success) {
-    return { fieldErrors: collectFieldErrors(parsed.error.issues) };
+    return { fieldErrors: firstFieldError<FieldName>(parsed.error.issues) };
   }
 
   try {

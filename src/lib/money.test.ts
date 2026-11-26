@@ -11,8 +11,18 @@ describe("parseAmount", () => {
   });
 
   it("rejects zero, negatives, extra decimals and non-numbers", () => {
-    for (const input of ["0", "0.00", "-5", "1.234", "abc", "", "1,250"]) {
-      assert.throws(() => parseAmount(input), /Amount/, `expected rejection: ${input}`);
+    const cases: [string, RegExp][] = [
+      ["0", /greater than zero/],
+      ["0.00", /greater than zero/],
+      ["-5", /digits/],
+      ["1.234", /2 decimal places/],
+      ["abc", /digits/],
+      ["", /required/],
+      ["1,250", /digits/],
+    ];
+
+    for (const [input, expected] of cases) {
+      assert.throws(() => parseAmount(input), expected, `expected rejection: ${input}`);
     }
   });
 

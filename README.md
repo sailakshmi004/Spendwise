@@ -55,6 +55,11 @@ Port 3001 is used because port 3000 is already taken on this machine.
 - **Every page that reads the session exports `export const instant = false`.** With
   Cache Components enabled, a route that reads the session cookie must opt out of
   instant-navigation validation, otherwise Next logs a blocking-render error.
+- **There is no `(app)/loading.tsx` on purpose.** Next 16.4.6 emits an empty
+  content slot for that boundary on blocking routes under Cache Components, so
+  streamed page content never appears (`S:0` stays hidden). Authenticated pages
+  render on the server before responding instead; form buttons still show their
+  own pending state.
 - **The Prisma adapter forces `timezone=UTC` on each connection.** Prisma 7's pg
   adapter rewrites `timestamptz` offsets to `+00:00` without converting, so a
   non-UTC database session stores and reads timestamps shifted by the server
@@ -78,10 +83,22 @@ TypeScript. Calendar days use `date` columns. Category references use composite
 foreign keys `(categoryId, userId)`, so the database rejects cross-user links.
 Amount and month invariants are enforced with `CHECK` constraints.
 
+## Transactions
+
+- Create, edit and delete income/expense entries from `/transactions`.
+- Filters (search, type, category, month) live in the URL, so views are
+  shareable and survive a refresh. All filtering happens in SQL.
+- The summary cards always describe the filtered set, not the whole history.
+- Results are capped at 200 rows; the total count is shown when the cap is hit.
+- Every action re-validates with Zod and scopes writes by the session user. The
+  composite `(categoryId, userId)` foreign key also blocks cross-user categories
+  at the database level.
+
 ## Status
 
 - Phase 0: scaffold — done
 - Phase 1: database + Prisma — done
 - Phase 2: authentication (sign-up, sign-in, sign-out, protected routes) — done
-- Phase 3: responsive app shell, page header, empty states, loading + error boundaries — done
-- Phase 4+: transactions, dashboard data, budgets, goals, recurring — not implemented yet
+- Phase 3: responsive app shell, page header, empty states, error boundary — done
+- Phase 4: transactions (create, edit, delete, search and filters) — done
+- Phase 5+: dashboard data, budgets, goals, recurring — not implemented yet

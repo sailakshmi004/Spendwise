@@ -1,7 +1,8 @@
+import { MAX_AMOUNT_STRING, validateAmountInput } from "./amount";
 import { Prisma } from "../generated/prisma/client";
 
 /**
- * Money helpers.
+ * Money helpers (server-side).
  *
  * Rules:
  * - Amounts are Decimal in the database and in TypeScript.
@@ -13,32 +14,20 @@ import { Prisma } from "../generated/prisma/client";
 export const ZERO = new Prisma.Decimal(0);
 
 /** Decimal(12, 2) allows 10 integer digits and 2 decimals. */
-export const MAX_AMOUNT = new Prisma.Decimal("9999999999.99");
-
-const AMOUNT_PATTERN = /^\d+(\.\d{1,2})?$/;
+export const MAX_AMOUNT = new Prisma.Decimal(MAX_AMOUNT_STRING);
 
 /**
  * Parses a user-supplied amount (e.g. "1250.50") into a Decimal.
- * Throws on anything that is not a positive amount within Decimal(12, 2).
+ * Throws when `validateAmountInput` rejects the value.
  */
 export function parseAmount(value: string): Prisma.Decimal {
-  const trimmed = value.trim();
+  const error = validateAmountInput(value);
 
-  if (!AMOUNT_PATTERN.test(trimmed)) {
-    throw new Error("Amount must be a number with at most 2 decimal places");
+  if (error) {
+    throw new Error(error);
   }
 
-  const amount = new Prisma.Decimal(trimmed);
-
-  if (amount.lte(0)) {
-    throw new Error("Amount must be greater than zero");
-  }
-
-  if (amount.gt(MAX_AMOUNT)) {
-    throw new Error("Amount is too large");
-  }
-
-  return amount;
+  return new Prisma.Decimal(value.trim());
 }
 
 /**
