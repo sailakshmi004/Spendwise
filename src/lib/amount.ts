@@ -12,8 +12,16 @@ const AMOUNT_PATTERN = /^\d+(\.\d{1,2})?$/;
 const ZERO_PATTERN = /^0+(\.0{1,2})?$/;
 const MAX_INTEGER_DIGITS = 10;
 
+type AmountOptions = {
+  /** Saved amounts may start at zero; transactions and budgets may not. */
+  allowZero?: boolean;
+};
+
 /** Returns an error message, or null when the amount is valid. */
-export function validateAmountInput(raw: string): string | null {
+export function validateAmountInput(
+  raw: string,
+  options: AmountOptions = {},
+): string | null {
   const value = raw.trim();
 
   if (value === "") {
@@ -30,7 +38,7 @@ export function validateAmountInput(raw: string): string | null {
     return "Amount is too large";
   }
 
-  if (ZERO_PATTERN.test(value)) {
+  if (!options.allowZero && ZERO_PATTERN.test(value)) {
     return "Amount must be greater than zero";
   }
 

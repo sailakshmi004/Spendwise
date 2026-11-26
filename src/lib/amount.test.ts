@@ -32,4 +32,10 @@ describe("validateAmountInput", () => {
     assert.match(String(validateAmountInput("10000000000")), /too large/);
     assert.equal(validateAmountInput("9999999999.99"), null);
   });
+
+  it("can allow zero for amounts such as savings already set aside", () => {
+    assert.equal(validateAmountInput("0", { allowZero: true }), null);
+    assert.equal(validateAmountInput("0.00", { allowZero: true }), null);
+    assert.match(String(validateAmountInput("0")), /greater than zero/);
+  });
 });

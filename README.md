@@ -118,6 +118,16 @@ Amount and month invariants are enforced with `CHECK` constraints.
 - Income categories are excluded from the picker and rejected server-side.
 - The month is URL-driven: `/budgets?month=2026-11`.
 
+## Savings goals
+
+- A goal has a name, target amount, saved amount (starts at 0) and target date.
+- Progress is `saved / target`. The remaining amount is clamped at zero once the
+  target is reached.
+- Over-saving is allowed: the bar stops at 100% and the extra is reported as
+  "over target".
+- Goals whose target date has passed and are not complete are marked "Overdue".
+- The dashboard savings card sums the saved amounts across all goals.
+
 ## Status
 
 - Phase 0: scaffold — done
@@ -127,4 +137,5 @@ Amount and month invariants are enforced with `CHECK` constraints.
 - Phase 4: transactions (create, edit, delete, search and filters) — done
 - Phase 5: dashboard (summary, charts, recent activity) — done
 - Phase 6: budgets (monthly limits, spending tracking, over-budget state) — done
-- Phase 7+: savings goals, recurring payments — not implemented yet
+- Phase 7: savings goals (targets, progress, over-saving, overdue) — done
+- Phase 8+: recurring payments — not implemented yet

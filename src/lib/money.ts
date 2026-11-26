@@ -21,8 +21,11 @@ export const MAX_AMOUNT = new Prisma.Decimal(MAX_AMOUNT_STRING);
  * Parses a user-supplied amount (e.g. "1250.50") into a Decimal.
  * Throws when `validateAmountInput` rejects the value.
  */
-export function parseAmount(value: string): Prisma.Decimal {
-  const error = validateAmountInput(value);
+export function parseAmount(
+  value: string,
+  options: { allowZero?: boolean } = {},
+): Prisma.Decimal {
+  const error = validateAmountInput(value, options);
 
   if (error) {
     throw new Error(error);
