@@ -28,14 +28,6 @@ export type BudgetTotals = {
   over: boolean;
 };
 
-export async function getExpenseCategoryOptions(userId: string) {
-  return prisma.category.findMany({
-    where: { userId, type: "EXPENSE" },
-    orderBy: { name: "asc" },
-    select: { id: true, name: true, color: true },
-  });
-}
-
 /**
  * Budgets for one month, each joined with the spending in that category for the
  * same month. "Spent" is always computed from transactions, never stored, so it

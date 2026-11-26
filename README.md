@@ -128,6 +128,18 @@ Amount and month invariants are enforced with `CHECK` constraints.
 - Goals whose target date has passed and are not complete are marked "Overdue".
 - The dashboard savings card sums the saved amounts across all goals.
 
+## Recurring payments
+
+- A payment has a name, amount, frequency (weekly/monthly/quarterly/yearly), next
+  due date, and an optional expense category.
+- Status is derived at read time: Overdue, Due today, Due soon (next 7 days), or
+  Upcoming. Paused payments are listed separately.
+- Marking paid advances the due date by exactly one period and sets `lastPaidAt`.
+  Month arithmetic clamps to the last valid day: 31 Jan + 1 month = 28 Feb.
+- Marking paid does **not** create a transaction; the actual expense is recorded
+  in Transactions to avoid double counting.
+- Reminders are in-app only; no email, SMS, or push notifications.
+
 ## Status
 
 - Phase 0: scaffold — done
@@ -138,4 +150,5 @@ Amount and month invariants are enforced with `CHECK` constraints.
 - Phase 5: dashboard (summary, charts, recent activity) — done
 - Phase 6: budgets (monthly limits, spending tracking, over-budget state) — done
 - Phase 7: savings goals (targets, progress, over-saving, overdue) — done
-- Phase 8+: recurring payments — not implemented yet
+- Phase 8: recurring payments (schedule, mark paid, pause, reminders) — done
+- Phase 9+: hardening, tests, deployment guide — not started
