@@ -10,6 +10,7 @@ import {
   monthStart,
   parseISODate,
   previousMonths,
+  resolveMonthParam,
   toISODate,
   todayISODate,
 } from "./dates";
@@ -70,6 +71,22 @@ describe("labels", () => {
     assert.equal(formatMonthLabel("2026-11"), "November 2026");
     assert.equal(formatDateLabel("2026-11-26"), "26 Nov 2026");
     assert.equal(formatShortMonthLabel("2026-11"), "Nov");
+  });
+});
+
+describe("resolveMonthParam", () => {
+  it("keeps a valid month", () => {
+    assert.equal(resolveMonthParam("2026-10", "2026-01"), "2026-10");
+  });
+
+  it("takes the first value of a repeated parameter", () => {
+    assert.equal(resolveMonthParam(["2026-10", "2026-11"], "2026-01"), "2026-10");
+  });
+
+  it("falls back for missing or invalid values", () => {
+    assert.equal(resolveMonthParam(undefined, "2026-01"), "2026-01");
+    assert.equal(resolveMonthParam("2026-13", "2026-01"), "2026-01");
+    assert.equal(resolveMonthParam("not-a-month", "2026-01"), "2026-01");
   });
 });
 

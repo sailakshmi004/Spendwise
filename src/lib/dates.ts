@@ -97,6 +97,16 @@ export function formatShortMonthLabel(monthKey: string): string {
   return shortMonthFormatter.format(monthStart(monthKey));
 }
 
+/** Reads a `month` URL parameter, falling back to the current month. */
+export function resolveMonthParam(
+  raw: string | string[] | undefined,
+  fallback: string = currentMonthKey(),
+): string {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+
+  return value && MONTH_KEY_PATTERN.test(value) ? value : fallback;
+}
+
 /**
  * The last `count` months ending at `endMonth`, oldest first.
  * Example: previousMonths("2026-02", 3) → ["2025-12", "2026-01", "2026-02"]

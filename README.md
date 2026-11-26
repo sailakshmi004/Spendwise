@@ -107,6 +107,17 @@ Amount and month invariants are enforced with `CHECK` constraints.
 - Chart values are converted to numbers for scaling only; totals come from
   `Decimal` sums in SQL.
 
+## Budgets
+
+- One budget per expense category per month. Saving the same category and month
+  again updates the amount (backed by a database unique constraint).
+- "Spent" is computed from that month's transactions, never stored, so it cannot
+  drift from the ledger.
+- Each row shows budgeted, spent, remaining (or over-by) and a progress bar.
+  Over-budget rows turn red and the summary shows a negative remaining.
+- Income categories are excluded from the picker and rejected server-side.
+- The month is URL-driven: `/budgets?month=2026-11`.
+
 ## Status
 
 - Phase 0: scaffold — done
@@ -115,4 +126,5 @@ Amount and month invariants are enforced with `CHECK` constraints.
 - Phase 3: responsive app shell, page header, empty states, error boundary — done
 - Phase 4: transactions (create, edit, delete, search and filters) — done
 - Phase 5: dashboard (summary, charts, recent activity) — done
-- Phase 6+: budgets, goals, recurring — not implemented yet
+- Phase 6: budgets (monthly limits, spending tracking, over-budget state) — done
+- Phase 7+: savings goals, recurring payments — not implemented yet

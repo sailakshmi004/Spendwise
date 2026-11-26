@@ -3,14 +3,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { CategoryChart } from "@/components/dashboard/category-chart";
-import { MonthPicker } from "@/components/dashboard/month-picker";
+import { MonthPicker } from "@/components/shared/month-picker";
 import { RecentTransactions } from "@/components/dashboard/recent-transactions";
-import { SummaryCards, type SummaryItem } from "@/components/dashboard/summary-cards";
+import { SummaryCards, type SummaryItem } from "@/components/shared/summary-cards";
 import { TrendChart } from "@/components/dashboard/trend-chart";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
-import { currentMonthKey, formatMonthLabel } from "@/lib/dates";
+import { formatMonthLabel, resolveMonthParam } from "@/lib/dates";
 import {
   getAllTimeBalance,
   getCategoryBreakdown,
@@ -34,19 +34,13 @@ const RECENT_LIMIT = 6;
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-function resolveMonth(raw: string | string[] | undefined): string {
-  const value = Array.isArray(raw) ? raw[0] : raw;
-
-  return value && /^\d{4}-(0[1-9]|1[0-2])$/.test(value) ? value : currentMonthKey();
-}
-
 export default async function DashboardPage({
   searchParams,
 }: {
   searchParams: SearchParams;
 }) {
   const user = await requireUser();
-  const month = resolveMonth((await searchParams).month);
+  const month = resolveMonthParam((await searchParams).month);
 
   const [summary, balance, savings, breakdown, trend, recent] = await Promise.all([
     getTransactionSummary(user.id, { month }),
@@ -94,7 +88,7 @@ export default async function DashboardPage({
       <PageHeader
         title="Dashboard"
         description={`Overview for ${monthLabel}`}
-        actions={<MonthPicker month={month} />}
+        actions={<MonthPicker month={month} action="/dashboard" id="dashboard-month" />}
       />
 
       <div className="space-y-6">
