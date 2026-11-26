@@ -8,24 +8,21 @@ savings goals, and recurring payments.
 - Next.js 16 (App Router) + React 19 + TypeScript
 - Tailwind CSS 4 + shadcn/ui + Lucide icons
 - PostgreSQL + Prisma 7 (driver adapter `@prisma/adapter-pg`)
-- Better Auth (planned, Phase 2)
+- Better Auth (email + password, sessions in PostgreSQL)
 
 ## Local setup
 
 ```bash
 npm install
-cp .env.example .env   # then fill in DATABASE_URL
-npx prisma migrate deploy   # or: npm run db:migrate
-npm run dev                 # http://localhost:3001
+cp .env.example .env   # fill in DATABASE_URL and BETTER_AUTH_SECRET
+npm run db:deploy      # apply migrations (or: npm run db:migrate in development)
+npm run dev            # http://localhost:3001
 ```
+
+Generate the auth secret with `openssl rand -base64 32`. It must be at least 32
+characters and must never be committed or exposed to the browser.
 
 Port 3001 is used because port 3000 is already taken on this machine.
-
-`DATABASE_URL` must point at your own PostgreSQL database, for example:
-
-```
-postgresql://spendwise:PASSWORD@localhost:5432/spendwise_dev?schema=public
-```
 
 ## Scripts
 
@@ -42,6 +39,28 @@ postgresql://spendwise:PASSWORD@localhost:5432/spendwise_dev?schema=public
 | `npm run db:seed` | Backfill default categories for users without any |
 | `npm run db:studio` | Prisma Studio |
 | `npm run db:generate` | Regenerate Prisma Client |
+
+## Authentication
+
+- Better Auth stores users in `user`, sessions in `session`, and scrypt password
+  hashes in `account.password`. Plain-text passwords are never stored or logged.
+- Sessions are httpOnly cookies, valid for 7 days and refreshed at most once a day.
+- `src/lib/session.ts` exposes `getSession()` (request-deduplicated) and
+  `requireUser()`. Every protected page and every Server Action derives the user
+  from that session; a `userId` from the client is never trusted.
+- Email verification is disabled for v1 because there is no mail server.
+
+## Conventions that are easy to break
+
+- **Every authenticated page exports `export const instant = false`.** With Cache
+  Components enabled, a route that reads the session cookie must opt out of
+  instant-navigation validation, otherwise Next logs a blocking-render error.
+- **The Prisma adapter forces `timezone=UTC` on each connection.** Prisma 7's pg
+  adapter rewrites `timestamptz` offsets to `+00:00` without converting, so a
+  non-UTC database session stores and reads timestamps shifted by the server
+  offset. Do not remove that option.
+- **`logging.serverFunctions` is disabled** in `next.config.ts`: Next prints
+  Server Action arguments in development, and those arguments include passwords.
 
 ## Data model
 
@@ -63,4 +82,5 @@ Amount and month invariants are enforced with `CHECK` constraints.
 
 - Phase 0: scaffold — done
 - Phase 1: database + Prisma — done
-- Phase 2+: authentication and features — not implemented yet
+- Phase 2: authentication (sign-up, sign-in, sign-out, protected routes) — done
+- Phase 3+: app shell, transactions, dashboard, budgets, goals, recurring — not implemented yet

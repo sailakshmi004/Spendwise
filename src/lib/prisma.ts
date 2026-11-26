@@ -13,7 +13,14 @@ import { env } from "./env";
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
 function createPrismaClient(): PrismaClient {
-  const adapter = new PrismaPg({ connectionString: env.databaseUrl });
+  const adapter = new PrismaPg({
+    connectionString: env.databaseUrl,
+    // Prisma 7's pg adapter assumes the database session timezone is UTC: it
+    // rewrites every timestamptz offset to +00:00 without converting. Without
+    // this, timestamps are stored and read shifted by the server's offset
+    // (5h30m on an Asia/Kolkata machine). Do not remove.
+    options: "-c timezone=UTC",
+  });
 
   return new PrismaClient({
     adapter,
