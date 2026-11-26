@@ -52,8 +52,8 @@ Port 3001 is used because port 3000 is already taken on this machine.
 
 ## Conventions that are easy to break
 
-- **Every authenticated page exports `export const instant = false`.** With Cache
-  Components enabled, a route that reads the session cookie must opt out of
+- **Every page that reads the session exports `export const instant = false`.** With
+  Cache Components enabled, a route that reads the session cookie must opt out of
   instant-navigation validation, otherwise Next logs a blocking-render error.
 - **The Prisma adapter forces `timezone=UTC` on each connection.** Prisma 7's pg
   adapter rewrites `timestamptz` offsets to `+00:00` without converting, so a
@@ -83,4 +83,5 @@ Amount and month invariants are enforced with `CHECK` constraints.
 - Phase 0: scaffold — done
 - Phase 1: database + Prisma — done
 - Phase 2: authentication (sign-up, sign-in, sign-out, protected routes) — done
-- Phase 3+: app shell, transactions, dashboard, budgets, goals, recurring — not implemented yet
+- Phase 3: responsive app shell, page header, empty states, loading + error boundaries — done
+- Phase 4+: transactions, dashboard data, budgets, goals, recurring — not implemented yet

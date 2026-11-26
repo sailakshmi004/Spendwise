@@ -1,42 +1,66 @@
-import { Wallet } from "lucide-react";
-import Link from "next/link";
+import { LogOut } from "lucide-react";
 
+import { Brand } from "@/components/layout/brand";
+import { MobileNav } from "@/components/layout/mobile-nav";
+import { NavLinks } from "@/components/layout/nav-links";
 import { Button } from "@/components/ui/button";
 import { signOutAction } from "@/lib/actions/auth";
 import { requireUser } from "@/lib/session";
 
 // The authenticated shell reads the session on every request, so it opts out of
-// instant navigation. This also keeps every page below it request-time only.
+// instant navigation. Pages below it must also export `instant = false`.
 export const instant = false;
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
 
   return (
-    <div className="flex min-h-svh flex-col bg-muted/30">
-      <header className="border-b bg-background">
-        <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-4 px-4">
-          <Link href="/dashboard" className="flex items-center gap-2 font-semibold">
-            <span className="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <Wallet className="size-4" aria-hidden="true" />
-            </span>
-            SpendWise
-          </Link>
-
-          <div className="flex items-center gap-3">
-            <span className="hidden max-w-56 truncate text-sm text-muted-foreground sm:inline">
-              {user.email}
-            </span>
-            <form action={signOutAction}>
-              <Button type="submit" variant="outline" size="sm">
-                Sign out
-              </Button>
-            </form>
-          </div>
+    <div className="min-h-svh bg-muted/30 lg:grid lg:grid-cols-[15rem_1fr]">
+      <aside className="hidden border-r bg-background lg:sticky lg:top-0 lg:flex lg:h-svh lg:flex-col">
+        <div className="flex h-14 shrink-0 items-center border-b px-4">
+          <Brand />
         </div>
-      </header>
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">{children}</main>
+        <div className="flex-1 overflow-y-auto p-3">
+          <NavLinks />
+        </div>
+
+        <div className="shrink-0 border-t p-3">
+          <p
+            className="mb-2 truncate px-1 text-xs text-muted-foreground"
+            title={user.email}
+          >
+            {user.email}
+          </p>
+          <form action={signOutAction}>
+            <Button
+              type="submit"
+              variant="outline"
+              size="sm"
+              className="w-full justify-start gap-2"
+            >
+              <LogOut className="size-4" aria-hidden="true" />
+              Sign out
+            </Button>
+          </form>
+        </div>
+      </aside>
+
+      <div className="flex min-h-svh flex-col">
+        <header className="sticky top-0 z-40 flex h-14 items-center gap-2 border-b bg-background px-3 lg:hidden">
+          <MobileNav />
+          <Brand className="ml-1" />
+          <form action={signOutAction} className="ml-auto">
+            <Button type="submit" variant="ghost" size="icon" aria-label="Sign out">
+              <LogOut className="size-4" aria-hidden="true" />
+            </Button>
+          </form>
+        </header>
+
+        <main className="mx-auto w-full max-w-6xl flex-1 p-4 sm:p-6 lg:p-8">
+          {children}
+        </main>
+      </div>
     </div>
   );
 }
