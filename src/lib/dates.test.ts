@@ -5,9 +5,11 @@ import {
   currentMonthKey,
   formatDateLabel,
   formatMonthLabel,
+  formatShortMonthLabel,
   monthRange,
   monthStart,
   parseISODate,
+  previousMonths,
   toISODate,
   todayISODate,
 } from "./dates";
@@ -56,7 +58,8 @@ describe("monthRange", () => {
   });
 
   it("rejects a bad month key", () => {
-    assert.throws(() => monthRange("2026-13"), /Invalid calendar date/);
+    assert.throws(() => monthRange("2026-13"), /YYYY-MM/);
+    assert.throws(() => monthRange("2026-00"), /YYYY-MM/);
     assert.throws(() => monthRange("2026-11-01"), /YYYY-MM/);
   });
 });
@@ -66,5 +69,28 @@ describe("labels", () => {
     assert.equal(monthStart("2026-11").toISOString(), "2026-11-01T00:00:00.000Z");
     assert.equal(formatMonthLabel("2026-11"), "November 2026");
     assert.equal(formatDateLabel("2026-11-26"), "26 Nov 2026");
+    assert.equal(formatShortMonthLabel("2026-11"), "Nov");
+  });
+});
+
+describe("previousMonths", () => {
+  it("returns the trailing months oldest first", () => {
+    assert.deepEqual(previousMonths("2026-11", 6), [
+      "2026-06",
+      "2026-07",
+      "2026-08",
+      "2026-09",
+      "2026-10",
+      "2026-11",
+    ]);
+  });
+
+  it("rolls across a year boundary", () => {
+    assert.deepEqual(previousMonths("2026-02", 3), ["2025-12", "2026-01", "2026-02"]);
+  });
+
+  it("rejects invalid input", () => {
+    assert.throws(() => previousMonths("2026-13", 6), /YYYY-MM/);
+    assert.throws(() => previousMonths("2026-11", 0), /positive integer/);
   });
 });

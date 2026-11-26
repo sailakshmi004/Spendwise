@@ -11,7 +11,7 @@
 export const APP_TIME_ZONE = "Asia/Kolkata";
 
 const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
-const MONTH_KEY_PATTERN = /^\d{4}-\d{2}$/;
+const MONTH_KEY_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 const isoDateFormatter = new Intl.DateTimeFormat("en-CA", {
   timeZone: APP_TIME_ZONE,
@@ -85,6 +85,39 @@ const monthLabelFormatter = new Intl.DateTimeFormat("en-IN", {
 /** "November 2026" for `2026-11`. */
 export function formatMonthLabel(monthKey: string): string {
   return monthLabelFormatter.format(monthStart(monthKey));
+}
+
+const shortMonthFormatter = new Intl.DateTimeFormat("en-IN", {
+  month: "short",
+  timeZone: "UTC",
+});
+
+/** "Nov" for `2026-11`, used on chart axes. */
+export function formatShortMonthLabel(monthKey: string): string {
+  return shortMonthFormatter.format(monthStart(monthKey));
+}
+
+/**
+ * The last `count` months ending at `endMonth`, oldest first.
+ * Example: previousMonths("2026-02", 3) → ["2025-12", "2026-01", "2026-02"]
+ */
+export function previousMonths(endMonth: string, count: number): string[] {
+  assertMonthKey(endMonth);
+
+  if (!Number.isInteger(count) || count < 1) {
+    throw new Error("count must be a positive integer");
+  }
+
+  const [year, month] = endMonth.split("-").map(Number);
+  const months: string[] = [];
+
+  for (let offset = count - 1; offset >= 0; offset -= 1) {
+    const date = new Date(Date.UTC(year, month - 1 - offset, 1));
+    const key = `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
+    months.push(key);
+  }
+
+  return months;
 }
 
 const dateLabelFormatter = new Intl.DateTimeFormat("en-IN", {

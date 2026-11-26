@@ -1,4 +1,5 @@
 import { MAX_AMOUNT_STRING, validateAmountInput } from "./amount";
+import { formatINRNumber } from "./format";
 import { Prisma } from "../generated/prisma/client";
 
 /**
@@ -39,13 +40,6 @@ export function toAmountString(value: Prisma.Decimal | null | undefined): string
   return (value ?? ZERO).toFixed(2);
 }
 
-const inrFormatter = new Intl.NumberFormat("en-IN", {
-  style: "currency",
-  currency: "INR",
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
-
 /** Display only. Never use the result for further calculation. */
 export function formatINR(value: string | Prisma.Decimal | null | undefined): string {
   const decimal =
@@ -55,5 +49,5 @@ export function formatINR(value: string | Prisma.Decimal | null | undefined): st
         ? new Prisma.Decimal(value)
         : value;
 
-  return inrFormatter.format(decimal.toNumber());
+  return formatINRNumber(decimal.toNumber());
 }

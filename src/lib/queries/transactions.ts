@@ -197,3 +197,24 @@ export async function getCategoryOptions(userId: string): Promise<CategoryOption
     select: { id: true, name: true, type: true, color: true },
   });
 }
+
+export async function getRecentTransactions(
+  userId: string,
+  limit = 6,
+): Promise<TransactionListItem[]> {
+  const rows = await prisma.transaction.findMany({
+    where: { userId },
+    orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+    take: limit,
+    select: {
+      id: true,
+      type: true,
+      amount: true,
+      description: true,
+      date: true,
+      category: { select: { id: true, name: true, color: true } },
+    },
+  });
+
+  return rows.map(toListItem);
+}

@@ -7,6 +7,7 @@ savings goals, and recurring payments.
 
 - Next.js 16 (App Router) + React 19 + TypeScript
 - Tailwind CSS 4 + shadcn/ui + Lucide icons
+- Recharts for dashboard charts
 - PostgreSQL + Prisma 7 (driver adapter `@prisma/adapter-pg`)
 - Better Auth (email + password, sessions in PostgreSQL)
 
@@ -94,6 +95,18 @@ Amount and month invariants are enforced with `CHECK` constraints.
   composite `(categoryId, userId)` foreign key also blocks cross-user categories
   at the database level.
 
+## Dashboard
+
+- Month selector in the URL (`/dashboard?month=2026-11`), defaulting to the
+  current month in `Asia/Kolkata`.
+- Cards: month income, month expenses, all-time balance (income minus expenses),
+  and total saved across savings goals (₹0 until goals are added).
+- Six-month income vs expense bars, plus a category donut for the selected month
+  (top 7 categories with the remainder folded into "Other").
+- Recent transactions link to the full list.
+- Chart values are converted to numbers for scaling only; totals come from
+  `Decimal` sums in SQL.
+
 ## Status
 
 - Phase 0: scaffold — done
@@ -101,4 +114,5 @@ Amount and month invariants are enforced with `CHECK` constraints.
 - Phase 2: authentication (sign-up, sign-in, sign-out, protected routes) — done
 - Phase 3: responsive app shell, page header, empty states, error boundary — done
 - Phase 4: transactions (create, edit, delete, search and filters) — done
-- Phase 5+: dashboard data, budgets, goals, recurring — not implemented yet
+- Phase 5: dashboard (summary, charts, recent activity) — done
+- Phase 6+: budgets, goals, recurring — not implemented yet
