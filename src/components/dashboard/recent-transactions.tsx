@@ -25,7 +25,7 @@ export function RecentTransactions({ items }: { items: TransactionListItem[] }) 
             <p
               className={cn(
                 "shrink-0 text-sm font-medium tabular-nums",
-                isIncome && "text-emerald-600 dark:text-emerald-400",
+                isIncome && "text-emerald-700 dark:text-emerald-400",
               )}
             >
               <span className="sr-only">{isIncome ? "Income" : "Expense"}: </span>

@@ -1,6 +1,5 @@
 import "server-only";
 
-import { Prisma } from "@/generated/prisma/client";
 import { todayISODate, toISODate } from "@/lib/dates";
 import { prisma } from "@/lib/prisma";
 import { savingsProgress } from "@/lib/savings-goal";
@@ -16,12 +15,6 @@ export type SavingsGoalItem = {
   completed: boolean;
   overdue: boolean;
   targetDate: string;
-};
-
-export type SavingsTotals = {
-  saved: string;
-  target: string;
-  remaining: string;
 };
 
 export async function getSavingsGoals(userId: string): Promise<SavingsGoalItem[]> {
@@ -56,25 +49,4 @@ export async function getSavingsGoals(userId: string): Promise<SavingsGoalItem[]
       targetDate,
     };
   });
-}
-
-export function summarizeSavings(items: SavingsGoalItem[]): SavingsTotals {
-  const totals = items.reduce(
-    (acc, item) => ({
-      saved: acc.saved.plus(item.savedAmount),
-      target: acc.target.plus(item.targetAmount),
-      remaining: acc.remaining.plus(item.remaining),
-    }),
-    {
-      saved: new Prisma.Decimal(0),
-      target: new Prisma.Decimal(0),
-      remaining: new Prisma.Decimal(0),
-    },
-  );
-
-  return {
-    saved: totals.saved.toFixed(2),
-    target: totals.target.toFixed(2),
-    remaining: totals.remaining.toFixed(2),
-  };
 }

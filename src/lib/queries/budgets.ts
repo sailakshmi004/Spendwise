@@ -1,6 +1,5 @@
 import "server-only";
 
-import { Prisma } from "@/generated/prisma/client";
 import { budgetProgress } from "@/lib/budget";
 import { monthRange, monthStart } from "@/lib/dates";
 import { ZERO } from "@/lib/money";
@@ -79,23 +78,4 @@ export async function getBudgetsWithSpending(
       category: budget.category,
     };
   });
-}
-
-export function summarizeBudgets(items: BudgetListItem[]): BudgetTotals {
-  const totals = items.reduce(
-    (acc, item) => ({
-      budgeted: acc.budgeted.plus(item.amount),
-      spent: acc.spent.plus(item.spent),
-    }),
-    { budgeted: new Prisma.Decimal(0), spent: new Prisma.Decimal(0) },
-  );
-
-  const remaining = totals.budgeted.minus(totals.spent);
-
-  return {
-    budgeted: totals.budgeted.toFixed(2),
-    spent: totals.spent.toFixed(2),
-    remaining: remaining.toFixed(2),
-    over: remaining.lt(0),
-  };
 }

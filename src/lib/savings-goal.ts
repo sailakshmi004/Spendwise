@@ -27,3 +27,37 @@ export function savingsProgress(
     completed,
   };
 }
+
+export type SavingsTotals = {
+  saved: string;
+  target: string;
+  remaining: string;
+};
+
+export type SavingsTotalInput = {
+  savedAmount: string;
+  targetAmount: string;
+  remaining: string;
+};
+
+/** Totals across all goals. Remaining is the sum of per-goal remainders. */
+export function summarizeSavings(items: SavingsTotalInput[]): SavingsTotals {
+  const totals = items.reduce(
+    (acc, item) => ({
+      saved: acc.saved.plus(item.savedAmount),
+      target: acc.target.plus(item.targetAmount),
+      remaining: acc.remaining.plus(item.remaining),
+    }),
+    {
+      saved: new Prisma.Decimal(0),
+      target: new Prisma.Decimal(0),
+      remaining: new Prisma.Decimal(0),
+    },
+  );
+
+  return {
+    saved: totals.saved.toFixed(2),
+    target: totals.target.toFixed(2),
+    remaining: totals.remaining.toFixed(2),
+  };
+}

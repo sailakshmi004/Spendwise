@@ -58,7 +58,7 @@ export default async function DashboardPage({
       label: "Income",
       value: summary.income,
       hint: monthLabel,
-      className: "text-emerald-600 dark:text-emerald-400",
+      className: "text-emerald-700 dark:text-emerald-400",
     },
     { label: "Expenses", value: summary.expense, hint: monthLabel },
     { label: "Current balance", value: balance, hint: "All time" },

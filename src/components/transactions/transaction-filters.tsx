@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import type { CategoryOption, TransactionFilters } from "@/lib/queries/transactions";
+import type { CategoryOption } from "@/lib/queries/transactions";
+import type { TransactionFilters } from "@/lib/transaction-filters";
 
 export function TransactionFiltersForm({
   filters,

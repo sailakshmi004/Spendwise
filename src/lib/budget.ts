@@ -26,3 +26,38 @@ export function budgetProgress(
     over,
   };
 }
+
+export type BudgetTotals = {
+  budgeted: string;
+  spent: string;
+  remaining: string;
+  over: boolean;
+};
+
+export type BudgetTotalInput = {
+  amount: string;
+  spent: string;
+};
+
+/** Totals across the budgets currently shown (already filtered by month). */
+export function summarizeBudgets(items: BudgetTotalInput[]): BudgetTotals {
+  const totals = items.reduce(
+    (acc, item) => ({
+      budgeted: acc.budgeted.plus(item.amount),
+      spent: acc.spent.plus(item.spent),
+    }),
+    {
+      budgeted: new Prisma.Decimal(0),
+      spent: new Prisma.Decimal(0),
+    },
+  );
+
+  const remaining = totals.budgeted.minus(totals.spent);
+
+  return {
+    budgeted: totals.budgeted.toFixed(2),
+    spent: totals.spent.toFixed(2),
+    remaining: remaining.toFixed(2),
+    over: remaining.lt(0),
+  };
+}

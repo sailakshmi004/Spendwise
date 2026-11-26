@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { Prisma } from "@/generated/prisma/client";
-import { savingsProgress } from "./savings-goal";
+import { savingsProgress, summarizeSavings } from "./savings-goal";
 
 const decimal = (value: string) => new Prisma.Decimal(value);
 
@@ -40,5 +40,26 @@ describe("savingsProgress", () => {
     assert.equal(result.percentage, 0);
     assert.equal(result.remaining.toFixed(2), "50000.00");
     assert.equal(result.completed, false);
+  });
+});
+
+describe("summarizeSavings", () => {
+  it("returns zeros for an empty list", () => {
+    assert.deepEqual(summarizeSavings([]), {
+      saved: "0.00",
+      target: "0.00",
+      remaining: "0.00",
+    });
+  });
+
+  it("sums saved, target and remaining", () => {
+    const totals = summarizeSavings([
+      { savedAmount: "10000", targetAmount: "50000", remaining: "40000" },
+      { savedAmount: "60000", targetAmount: "50000", remaining: "0" },
+    ]);
+
+    assert.equal(totals.saved, "70000.00");
+    assert.equal(totals.target, "100000.00");
+    assert.equal(totals.remaining, "40000.00");
   });
 });

@@ -4,6 +4,7 @@ import { monthRange, toISODate } from "@/lib/dates";
 import { prisma } from "@/lib/prisma";
 import { ZERO } from "@/lib/money";
 import type { Prisma, TransactionType } from "@/generated/prisma/client";
+import type { TransactionFilters } from "@/lib/transaction-filters";
 
 /**
  * Read-side data access for transactions.
@@ -14,13 +15,6 @@ import type { Prisma, TransactionType } from "@/generated/prisma/client";
  */
 
 export const TRANSACTION_PAGE_SIZE = 200;
-
-export type TransactionFilters = {
-  q?: string;
-  type?: TransactionType;
-  categoryId?: string;
-  month?: string;
-};
 
 export type CategoryOption = {
   id: string;
@@ -58,43 +52,6 @@ type TransactionRow = Prisma.TransactionGetPayload<{
     category: { select: { id: true; name: true; color: true } };
   };
 }>;
-
-type RawSearchParams = Record<string, string | string[] | undefined>;
-
-function single(value: string | string[] | undefined): string | undefined {
-  return Array.isArray(value) ? value[0] : value;
-}
-
-/** Trusts nothing from the URL: invalid filters are dropped. */
-export function parseTransactionFilters(params: RawSearchParams): TransactionFilters {
-  const filters: TransactionFilters = {};
-
-  const q = single(params.q)?.trim();
-  if (q) {
-    filters.q = q.slice(0, 100);
-  }
-
-  const type = single(params.type);
-  if (type === "INCOME" || type === "EXPENSE") {
-    filters.type = type;
-  }
-
-  const categoryId = single(params.categoryId)?.trim();
-  if (categoryId) {
-    filters.categoryId = categoryId.slice(0, 40);
-  }
-
-  const month = single(params.month)?.trim();
-  if (month && /^\d{4}-(0[1-9]|1[0-2])$/.test(month)) {
-    filters.month = month;
-  }
-
-  return filters;
-}
-
-export function hasActiveFilters(filters: TransactionFilters): boolean {
-  return Boolean(filters.q || filters.type || filters.categoryId || filters.month);
-}
 
 function buildWhere(
   userId: string,

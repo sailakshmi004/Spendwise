@@ -140,6 +140,75 @@ Amount and month invariants are enforced with `CHECK` constraints.
   in Transactions to avoid double counting.
 - Reminders are in-app only; no email, SMS, or push notifications.
 
+## Architecture
+
+```
+app/            routing + composition only
+components/     presentation (ui/ = shadcn primitives, others are feature components)
+lib/queries/    reads  (server-only; every query filters by userId)
+lib/actions/    writes (session -> Zod -> ownership -> Prisma -> revalidate)
+lib/validations shared Zod schemas used by both forms and actions
+lib/prisma.ts   single PrismaClient with the pg driver adapter
+lib/session.ts  getSession() and requireUser()
+prisma/         schema, migrations, seed
+```
+
+**Read path.** A Server Component calls `requireUser()`, then a function in
+`lib/queries/*` with `user.id`. Queries never accept a user id from the client
+and always include it in the `where` clause.
+
+**Write path.** A Client Component validates instantly with React Hook Form +
+Zod, then calls a Server Action. The action repeats the same Zod validation on
+the server, derives the user from the session, checks ownership (for example
+that a category belongs to that user), writes with `userId` in the filter, and
+revalidates the affected paths.
+
+**Authorization depth.** Three independent layers: the route guard in
+`(app)/layout.tsx`, the `requireUser()` call inside every action, and the
+database itself (composite `(categoryId, userId)` foreign keys, `CHECK`
+constraints, unique keys). A forged request cannot read or modify another
+user's rows.
+
+**Money.** `numeric(12,2)` in PostgreSQL, `Prisma.Decimal` in TypeScript, plain
+strings at the client boundary. Numbers appear only for chart scaling and
+`Intl` display formatting.
+
+**Dates.** Calendar days (`date` columns) for transactions, budget months, due
+dates and goal dates; `timestamptz` for audit fields. "Today" is resolved in
+`Asia/Kolkata`, and the Prisma adapter pins the connection timezone to UTC so
+timestamps round-trip correctly.
+
+**Why these tools.** Next.js keeps UI, server logic and authorization in one
+deployable without a separate API; Prisma gives a typed schema and reviewable
+migrations; Better Auth provides maintained password hashing, sessions and
+rate limiting without hand-rolling crypto.
+
+## Security notes
+
+- Passwords: scrypt hashes managed by Better Auth; never logged. Server Action
+  argument logging is disabled in `next.config.ts`.
+- Sessions: httpOnly cookies, 7 days, refreshed at most once per day.
+- Rate limiting: Better Auth's built-in limiter is enabled automatically in
+  production (60 s window, per IP). It is in-memory, which is fine for a single
+  PM2 process; multiple instances would need shared storage.
+- Input: every action re-validates with Zod; URL parameters are treated as
+  untrusted and invalid values are dropped.
+- Advisories: `npm audit` reports 3 high findings in `effect`, a transitive
+  dependency of the Prisma **CLI**. It is build-time tooling, not runtime code.
+  Do not run `npm audit fix --force`: it downgrades Prisma to v6 and breaks the
+  driver adapter.
+
+## Tests
+
+| Command | What it covers |
+| --- | --- |
+| `npm test` | Unit tests: money, dates, recurring schedule, validations, totals |
+| `npm run test:db` | Integration tests against PostgreSQL: filters, month ranges, summaries, trend, cross-user isolation |
+
+The integration suite creates two temporary users, asserts exact query results,
+and deletes them afterwards. It needs `DATABASE_URL` and runs with
+`--conditions=react-server` so the `server-only` queries can be imported.
+
 ## Status
 
 - Phase 0: scaffold — done
@@ -151,4 +220,5 @@ Amount and month invariants are enforced with `CHECK` constraints.
 - Phase 6: budgets (monthly limits, spending tracking, over-budget state) — done
 - Phase 7: savings goals (targets, progress, over-saving, overdue) — done
 - Phase 8: recurring payments (schedule, mark paid, pause, reminders) — done
-- Phase 9+: hardening, tests, deployment guide — not started
+- Phase 9: hardening (audits, a11y fixes, 404, integration tests, docs) — done
+- Phase 10: deployment guide — not started

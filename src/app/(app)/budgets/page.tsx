@@ -9,7 +9,8 @@ import { PageHeader } from "@/components/shared/page-header";
 import { SummaryCards, type SummaryItem } from "@/components/shared/summary-cards";
 import { Button } from "@/components/ui/button";
 import { formatMonthLabel, resolveMonthParam } from "@/lib/dates";
-import { getBudgetsWithSpending, summarizeBudgets } from "@/lib/queries/budgets";
+import { summarizeBudgets } from "@/lib/budget";
+import { getBudgetsWithSpending } from "@/lib/queries/budgets";
 import { getExpenseCategoryOptions } from "@/lib/queries/categories";
 import { requireUser } from "@/lib/session";
 

@@ -9,13 +9,8 @@ import { TransactionFormDialog } from "@/components/transactions/transaction-for
 import { TransactionList } from "@/components/transactions/transaction-list";
 import { TransactionSummaryCards } from "@/components/transactions/transaction-summary";
 import { Button } from "@/components/ui/button";
-import {
-  getCategoryOptions,
-  getTransactionSummary,
-  getTransactions,
-  hasActiveFilters,
-  parseTransactionFilters,
-} from "@/lib/queries/transactions";
+import { getCategoryOptions, getTransactionSummary, getTransactions } from "@/lib/queries/transactions";
+import { hasActiveFilters, parseTransactionFilters } from "@/lib/transaction-filters";
 import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = {

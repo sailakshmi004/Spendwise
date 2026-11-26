@@ -7,10 +7,8 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { SummaryCards, type SummaryItem } from "@/components/shared/summary-cards";
 import { Button } from "@/components/ui/button";
-import {
-  getSavingsGoals,
-  summarizeSavings,
-} from "@/lib/queries/savings-goals";
+import { getSavingsGoals } from "@/lib/queries/savings-goals";
+import { summarizeSavings } from "@/lib/savings-goal";
 import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = {

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { Prisma } from "@/generated/prisma/client";
-import { budgetProgress } from "./budget";
+import { budgetProgress, summarizeBudgets } from "./budget";
 
 const decimal = (value: string) => new Prisma.Decimal(value);
 
@@ -38,5 +38,35 @@ describe("budgetProgress", () => {
 
     assert.equal(result.remaining.toFixed(2), "667.17");
     assert.equal(result.percentage, 33.3);
+  });
+});
+
+describe("summarizeBudgets", () => {
+  it("returns zeros for an empty list", () => {
+    assert.deepEqual(summarizeBudgets([]), {
+      budgeted: "0.00",
+      spent: "0.00",
+      remaining: "0.00",
+      over: false,
+    });
+  });
+
+  it("sums budgeted and spent with decimal precision", () => {
+    const totals = summarizeBudgets([
+      { amount: "2000.50", spent: "1200.25" },
+      { amount: "1000", spent: "500" },
+    ]);
+
+    assert.equal(totals.budgeted, "3000.50");
+    assert.equal(totals.spent, "1700.25");
+    assert.equal(totals.remaining, "1300.25");
+    assert.equal(totals.over, false);
+  });
+
+  it("flags an over-budget total", () => {
+    const totals = summarizeBudgets([{ amount: "1000", spent: "1200" }]);
+
+    assert.equal(totals.remaining, "-200.00");
+    assert.equal(totals.over, true);
   });
 });

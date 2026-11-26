@@ -19,7 +19,7 @@ function Amount({ transaction }: { transaction: TransactionListItem }) {
     <p
       className={cn(
         "font-medium tabular-nums",
-        isIncome && "text-emerald-600 dark:text-emerald-400",
+        isIncome && "text-emerald-700 dark:text-emerald-400",
       )}
     >
       <span className="sr-only">{isIncome ? "Income" : "Expense"}: </span>

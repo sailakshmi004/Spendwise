@@ -6,7 +6,7 @@ export function TransactionSummaryCards({ summary }: { summary: TransactionSumma
     {
       label: "Income",
       value: summary.income,
-      className: "text-emerald-600 dark:text-emerald-400",
+      className: "text-emerald-700 dark:text-emerald-400",
     },
     { label: "Expenses", value: summary.expense, className: "" },
     { label: "Net", value: summary.net, className: "" },

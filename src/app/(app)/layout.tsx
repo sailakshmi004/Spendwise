@@ -16,6 +16,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="min-h-svh bg-muted/30 lg:grid lg:grid-cols-[15rem_1fr]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:border focus:bg-background focus:px-3 focus:py-2 focus:text-sm focus:shadow"
+      >
+        Skip to content
+      </a>
+
       <aside className="hidden border-r bg-background lg:sticky lg:top-0 lg:flex lg:h-svh lg:flex-col">
         <div className="flex h-14 shrink-0 items-center border-b px-4">
           <Brand />
@@ -57,7 +64,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </form>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 p-4 sm:p-6 lg:p-8">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="mx-auto w-full max-w-6xl flex-1 p-4 sm:p-6 lg:p-8"
+        >
           {children}
         </main>
       </div>
