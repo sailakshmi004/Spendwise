@@ -2,7 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 
-import { monthStart } from "@/lib/dates";
+import {
+  assertMonthKey,
+  formatMonthLabel,
+  monthStart,
+  previousMonths,
+} from "@/lib/dates";
 import { parseAmount } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/session";
@@ -95,4 +100,56 @@ export async function deleteBudgetAction(formData: FormData): Promise<void> {
 
   revalidatePath("/budgets");
   revalidatePath("/dashboard");
+}
+
+export type CopyBudgetsResult =
+  | { ok: true; copied: number }
+  | { ok: false; error: string };
+
+/**
+ * Copies the previous month's budgets into `month`, skipping categories that
+ * already have one. Amounts are copied exactly.
+ */
+export async function copyBudgetsFromPreviousMonthAction(
+  month: string,
+): Promise<CopyBudgetsResult> {
+  const user = await requireUser();
+
+  try {
+    assertMonthKey(month);
+  } catch {
+    return { ok: false, error: "Invalid month" };
+  }
+
+  const [sourceMonth] = previousMonths(month, 2);
+
+  const source = await prisma.budget.findMany({
+    where: { userId: user.id, month: monthStart(sourceMonth) },
+    select: { categoryId: true, amount: true },
+  });
+
+  if (source.length === 0) {
+    return {
+      ok: false,
+      error: `No budgets in ${formatMonthLabel(sourceMonth)} to copy.`,
+    };
+  }
+
+  const result = await prisma.budget.createMany({
+    data: source.map((budget) => ({
+      userId: user.id,
+      categoryId: budget.categoryId,
+      month: monthStart(month),
+      amount: budget.amount,
+    })),
+    skipDuplicates: true,
+  });
+
+  if (result.count === 0) {
+    return { ok: false, error: "All budgets for this month already exist." };
+  }
+
+  revalidatePath("/budgets");
+  revalidatePath("/dashboard");
+  return { ok: true, copied: result.count };
 }

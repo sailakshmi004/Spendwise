@@ -111,7 +111,8 @@ Amount and month invariants are enforced with `CHECK` constraints.
   and total saved across savings goals (₹0 until goals are added).
 - Six-month income vs expense bars, plus a category donut for the selected month
   (top 7 categories with the remainder folded into "Other").
-- Recent transactions link to the full list.
+- Recent transactions and the next five upcoming bills (with overdue labels)
+  are shown side by side.
 - Chart values are converted to numbers for scaling only; totals come from
   `Decimal` sums in SQL.
 
@@ -125,6 +126,8 @@ Amount and month invariants are enforced with `CHECK` constraints.
   Over-budget rows turn red and the summary shows a negative remaining.
 - Income categories are excluded from the picker and rejected server-side.
 - The month is URL-driven: `/budgets?month=2026-11`.
+- "Copy last month's budgets" fills the month from the previous one, skipping
+  categories that already have a budget.
 
 ## Savings goals
 
@@ -160,6 +163,12 @@ Google to the account they are already using.
 - Duplicate names per type are rejected (case-insensitive check plus the unique
   constraint).
 
+## Password and sessions
+
+- `/settings` lets a password account change its password (current password
+  required) and revoke all other sessions.
+- A Google-only account can set a password, after which both methods work.
+
 ## Recurring payments
 
 - A payment has a name, amount, frequency (weekly/monthly/quarterly/yearly), next
@@ -168,8 +177,9 @@ Google to the account they are already using.
   Upcoming. Paused payments are listed separately.
 - Marking paid advances the due date by exactly one period and sets `lastPaidAt`.
   Month arithmetic clamps to the last valid day: 31 Jan + 1 month = 28 Feb.
-- Marking paid does **not** create a transaction; the actual expense is recorded
-  in Transactions to avoid double counting.
+- You can optionally record the expense while marking paid. The transaction and
+  the schedule update run in one database transaction, so they cannot drift;
+  leave the checkbox off if you already entered the expense manually.
 - Reminders are in-app only; no email, SMS, or push notifications.
 
 ## Architecture
@@ -255,4 +265,5 @@ and deletes them afterwards. It needs `DATABASE_URL` and runs with
 - Phase 9: hardening (audits, a11y fixes, 404, integration tests, docs) — done
 - Phase 11: category management — done
 - Phase 12: Google sign-in and connected accounts — done
+- Phase 13: record-expense on mark paid, password/sessions, upcoming bills, budget copy — done
 - Remaining: deployment (Phase 10 guide)

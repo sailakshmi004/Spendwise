@@ -159,31 +159,90 @@ export async function toggleRecurringPaymentAction(formData: FormData): Promise<
   revalidateRecurring();
 }
 
-export async function markRecurringPaymentPaidAction(formData: FormData): Promise<void> {
+export type MarkPaidResult = { ok: true } | { ok: false; error: string };
+
+/**
+ * Marks one occurrence as paid.
+ *
+ * When `recordExpense` is true, the matching expense is created in the same
+ * database transaction, so the schedule and the ledger cannot drift apart. The
+ * old due date is part of the update filter, so a double click cannot advance
+ * two periods.
+ */
+export async function markRecurringPaymentPaidAction(input: {
+  id: string;
+  recordExpense: boolean;
+  categoryId?: string;
+}): Promise<MarkPaidResult> {
   const user = await requireUser();
-  const id = formData.get("id");
+  const { id, recordExpense, categoryId } = input;
 
   if (typeof id !== "string" || id.length === 0) {
-    return;
+    return { ok: false, error: "Payment not found" };
   }
 
-  const payment = await prisma.recurringPayment.findFirst({
-    where: { id, userId: user.id },
-    select: { nextDueDate: true, frequency: true },
-  });
+  let resolvedCategoryId: string | null = null;
 
-  if (!payment) {
-    return;
+  if (recordExpense) {
+    if (!categoryId) {
+      return { ok: false, error: "Choose a category for the expense" };
+    }
+
+    const category = await prisma.category.findFirst({
+      where: { id: categoryId, userId: user.id, type: "EXPENSE" },
+      select: { id: true },
+    });
+
+    if (!category) {
+      return { ok: false, error: "Choose one of your expense categories" };
+    }
+
+    resolvedCategoryId = category.id;
   }
 
-  const nextDueDate = advanceDueDate(payment.nextDueDate, payment.frequency);
+  const result = await prisma.$transaction(async (tx) => {
+    const payment = await tx.recurringPayment.findFirst({
+      where: { id, userId: user.id },
+      select: { nextDueDate: true, frequency: true, amount: true, name: true },
+    });
 
-  // The old due date is part of the filter, so a double click cannot advance
-  // two periods.
-  await prisma.recurringPayment.updateMany({
-    where: { id, userId: user.id, nextDueDate: payment.nextDueDate },
-    data: { nextDueDate, lastPaidAt: new Date() },
+    if (!payment) {
+      return { ok: false as const, error: "Payment not found" };
+    }
+
+    const nextDueDate = advanceDueDate(payment.nextDueDate, payment.frequency);
+
+    const updated = await tx.recurringPayment.updateMany({
+      where: { id, userId: user.id, nextDueDate: payment.nextDueDate },
+      data: { nextDueDate, lastPaidAt: new Date() },
+    });
+
+    if (updated.count === 0) {
+      return { ok: false as const, error: "This payment was already updated" };
+    }
+
+    if (recordExpense && resolvedCategoryId) {
+      await tx.transaction.create({
+        data: {
+          userId: user.id,
+          categoryId: resolvedCategoryId,
+          type: "EXPENSE",
+          amount: payment.amount,
+          date: payment.nextDueDate,
+          description: payment.name,
+        },
+      });
+    }
+
+    return { ok: true as const };
   });
 
-  revalidateRecurring();
+  if (result.ok) {
+    revalidatePath("/recurring");
+    revalidatePath("/dashboard");
+    revalidatePath("/transactions");
+    revalidatePath("/budgets");
+  }
+
+  return result;
 }

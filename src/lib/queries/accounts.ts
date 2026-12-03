@@ -18,3 +18,15 @@ export async function getConnectedAccounts(
     select: { id: true, providerId: true, createdAt: true },
   });
 }
+
+/** Whether the account already has a password (credential) row. */
+export async function getPasswordStatus(
+  userId: string,
+): Promise<{ hasPassword: boolean }> {
+  const credential = await prisma.account.findFirst({
+    where: { userId, providerId: "credential" },
+    select: { password: true },
+  });
+
+  return { hasPassword: Boolean(credential?.password) };
+}

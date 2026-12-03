@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 
 import { ConnectedAccounts } from "@/components/settings/connected-accounts";
+import { PasswordForm } from "@/components/settings/password-form";
+import { SignOutOtherSessions } from "@/components/settings/sign-out-others";
 import { PageHeader } from "@/components/shared/page-header";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { env } from "@/lib/env";
 import { accountLinkErrorMessage } from "@/lib/auth-messages";
-import { getConnectedAccounts } from "@/lib/queries/accounts";
+import { getConnectedAccounts, getPasswordStatus } from "@/lib/queries/accounts";
 import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -22,7 +24,10 @@ export default async function SettingsPage({
   searchParams: SearchParams;
 }) {
   const user = await requireUser();
-  const accounts = await getConnectedAccounts(user.id);
+  const [accounts, passwordStatus] = await Promise.all([
+    getConnectedAccounts(user.id),
+    getPasswordStatus(user.id),
+  ]);
   const params = await searchParams;
   const errorCode = Array.isArray(params.error) ? params.error[0] : params.error;
   const error = accountLinkErrorMessage(errorCode);
@@ -54,6 +59,28 @@ export default async function SettingsPage({
               Google sign-in is not configured on this server.
             </p>
           ) : null}
+        </section>
+
+        <section className="rounded-xl border bg-background p-4">
+          <h2 className="text-sm font-semibold">Password</h2>
+          <p className="text-xs text-muted-foreground">
+            {passwordStatus.hasPassword
+              ? "Change the password used to sign in. Other sessions are signed out."
+              : "Set a password so you can sign in without Google."}
+          </p>
+          <div className="mt-4">
+            <PasswordForm hasPassword={passwordStatus.hasPassword} />
+          </div>
+        </section>
+
+        <section className="rounded-xl border bg-background p-4">
+          <h2 className="text-sm font-semibold">Sessions</h2>
+          <p className="text-xs text-muted-foreground">
+            End sessions on other devices. This browser stays signed in.
+          </p>
+          <div className="mt-4">
+            <SignOutOtherSessions />
+          </div>
         </section>
 
         <p className="text-xs text-muted-foreground">

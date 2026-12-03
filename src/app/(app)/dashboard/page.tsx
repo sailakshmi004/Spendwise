@@ -1,4 +1,4 @@
-import { ArrowLeftRight, PieChart, TrendingUp } from "lucide-react";
+import { ArrowLeftRight, PieChart, Repeat, TrendingUp } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -7,6 +7,7 @@ import { MonthPicker } from "@/components/shared/month-picker";
 import { RecentTransactions } from "@/components/dashboard/recent-transactions";
 import { SummaryCards, type SummaryItem } from "@/components/shared/summary-cards";
 import { TrendChart } from "@/components/dashboard/trend-chart";
+import { UpcomingBills } from "@/components/dashboard/upcoming-bills";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
@@ -17,6 +18,7 @@ import {
   getMonthlyTrend,
   getSavingsTotal,
 } from "@/lib/queries/dashboard";
+import { getUpcomingBills } from "@/lib/queries/recurring-payments";
 import {
   getRecentTransactions,
   getTransactionSummary,
@@ -42,14 +44,16 @@ export default async function DashboardPage({
   const user = await requireUser();
   const month = resolveMonthParam((await searchParams).month);
 
-  const [summary, balance, savings, breakdown, trend, recent] = await Promise.all([
-    getTransactionSummary(user.id, { month }),
-    getAllTimeBalance(user.id),
-    getSavingsTotal(user.id),
-    getCategoryBreakdown(user.id, month),
-    getMonthlyTrend(user.id, month, TREND_MONTHS),
-    getRecentTransactions(user.id, RECENT_LIMIT),
-  ]);
+  const [summary, balance, savings, breakdown, trend, recent, upcoming] =
+    await Promise.all([
+      getTransactionSummary(user.id, { month }),
+      getAllTimeBalance(user.id),
+      getSavingsTotal(user.id),
+      getCategoryBreakdown(user.id, month),
+      getMonthlyTrend(user.id, month, TREND_MONTHS),
+      getRecentTransactions(user.id, RECENT_LIMIT),
+      getUpcomingBills(user.id, 5),
+    ]);
 
   const monthLabel = formatMonthLabel(month);
 
@@ -128,34 +132,65 @@ export default async function DashboardPage({
           </section>
         </div>
 
-        <section className="rounded-xl border bg-background p-4">
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <h2 className="text-sm font-semibold">Recent transactions</h2>
-              <p className="text-xs text-muted-foreground">Latest activity</p>
+        <div className="grid gap-4 lg:grid-cols-2">
+          <section className="rounded-xl border bg-background p-4">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h2 className="text-sm font-semibold">Recent transactions</h2>
+                <p className="text-xs text-muted-foreground">Latest activity</p>
+              </div>
+              <Button asChild variant="ghost" size="sm">
+                <Link href="/transactions">View all</Link>
+              </Button>
             </div>
-            <Button asChild variant="ghost" size="sm">
-              <Link href="/transactions">View all</Link>
-            </Button>
-          </div>
 
-          <div className="mt-2">
-            {recent.length > 0 ? (
-              <RecentTransactions items={recent} />
-            ) : (
-              <EmptyState
-                icon={ArrowLeftRight}
-                title="No transactions yet"
-                description="Add your first transaction to get started."
-                action={
-                  <Button asChild size="sm">
-                    <Link href="/transactions">Go to transactions</Link>
-                  </Button>
-                }
-              />
-            )}
-          </div>
-        </section>
+            <div className="mt-2">
+              {recent.length > 0 ? (
+                <RecentTransactions items={recent} />
+              ) : (
+                <EmptyState
+                  icon={ArrowLeftRight}
+                  title="No transactions yet"
+                  description="Add your first transaction to get started."
+                  action={
+                    <Button asChild size="sm">
+                      <Link href="/transactions">Go to transactions</Link>
+                    </Button>
+                  }
+                />
+              )}
+            </div>
+          </section>
+
+          <section className="rounded-xl border bg-background p-4">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h2 className="text-sm font-semibold">Upcoming bills</h2>
+                <p className="text-xs text-muted-foreground">Next payments</p>
+              </div>
+              <Button asChild variant="ghost" size="sm">
+                <Link href="/recurring">View all</Link>
+              </Button>
+            </div>
+
+            <div className="mt-2">
+              {upcoming.length > 0 ? (
+                <UpcomingBills items={upcoming} />
+              ) : (
+                <EmptyState
+                  icon={Repeat}
+                  title="No upcoming bills"
+                  description="Add a recurring payment to see it here."
+                  action={
+                    <Button asChild size="sm" variant="outline">
+                      <Link href="/recurring">Go to recurring</Link>
+                    </Button>
+                  }
+                />
+              )}
+            </div>
+          </section>
+        </div>
       </div>
     </>
   );

@@ -2,13 +2,18 @@ import { PiggyBank, Plus } from "lucide-react";
 import type { Metadata } from "next";
 
 import { BudgetFormDialog } from "@/components/budgets/budget-form-dialog";
+import { CopyBudgetsButton } from "@/components/budgets/copy-budgets-button";
 import { BudgetList } from "@/components/budgets/budget-list";
 import { EmptyState } from "@/components/shared/empty-state";
 import { MonthPicker } from "@/components/shared/month-picker";
 import { PageHeader } from "@/components/shared/page-header";
 import { SummaryCards, type SummaryItem } from "@/components/shared/summary-cards";
 import { Button } from "@/components/ui/button";
-import { formatMonthLabel, resolveMonthParam } from "@/lib/dates";
+import {
+  formatMonthLabel,
+  previousMonths,
+  resolveMonthParam,
+} from "@/lib/dates";
 import { summarizeBudgets } from "@/lib/budget";
 import { getBudgetsWithSpending } from "@/lib/queries/budgets";
 import { getExpenseCategoryOptions } from "@/lib/queries/categories";
@@ -37,6 +42,7 @@ export default async function BudgetsPage({
 
   const totals = summarizeBudgets(items);
   const monthLabel = formatMonthLabel(month);
+  const [sourceMonth] = previousMonths(month, 2);
 
   const addButton = (
     <BudgetFormDialog
@@ -77,6 +83,16 @@ export default async function BudgetsPage({
 
       <div className="space-y-4">
         <SummaryCards items={summaryItems} />
+
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs text-muted-foreground">
+            {items.length} budget{items.length === 1 ? "" : "s"} for {monthLabel}
+          </p>
+          <CopyBudgetsButton
+            month={month}
+            sourceLabel={formatMonthLabel(sourceMonth)}
+          />
+        </div>
 
         {items.length === 0 ? (
           <EmptyState

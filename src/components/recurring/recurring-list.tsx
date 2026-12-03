@@ -1,38 +1,19 @@
 import { Pause, Pencil, Play, Trash2 } from "lucide-react";
 
+import { MarkPaidDialog } from "@/components/recurring/mark-paid-dialog";
 import { RecurringFormDialog } from "@/components/recurring/recurring-form-dialog";
+import { RecurringStatusBadge } from "@/components/recurring/status-badge";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   deleteRecurringPaymentAction,
-  markRecurringPaymentPaidAction,
   toggleRecurringPaymentAction,
 } from "@/lib/actions/recurring-payments";
 import { formatDateLabel } from "@/lib/dates";
 import { formatINR } from "@/lib/money";
 import type { ExpenseCategoryOption } from "@/lib/queries/categories";
 import type { RecurringPaymentItem } from "@/lib/queries/recurring-payments";
-import { FREQUENCY_LABELS, type RecurringStatus } from "@/lib/recurring";
-
-const STATUS_LABELS: Record<RecurringStatus, string> = {
-  overdue: "Overdue",
-  dueToday: "Due today",
-  dueSoon: "Due soon",
-  upcoming: "Upcoming",
-  paused: "Paused",
-};
-
-const STATUS_VARIANTS: Record<
-  RecurringStatus,
-  "default" | "secondary" | "destructive" | "outline"
-> = {
-  overdue: "destructive",
-  dueToday: "default",
-  dueSoon: "secondary",
-  upcoming: "outline",
-  paused: "outline",
-};
+import { FREQUENCY_LABELS } from "@/lib/recurring";
 
 export function RecurringList({
   items,
@@ -58,9 +39,7 @@ export function RecurringList({
               <p className="text-sm font-medium tabular-nums">
                 {formatINR(payment.amount)}
               </p>
-              <Badge variant={STATUS_VARIANTS[payment.status]}>
-                {STATUS_LABELS[payment.status]}
-              </Badge>
+              <RecurringStatusBadge status={payment.status} />
             </div>
           </div>
 
@@ -78,12 +57,15 @@ export function RecurringList({
 
           <div className="mt-3 flex flex-wrap items-center justify-end gap-1 border-t pt-3">
             {payment.isActive ? (
-              <form action={markRecurringPaymentPaidAction}>
-                <input type="hidden" name="id" value={payment.id} />
-                <Button type="submit" size="sm" variant="secondary">
-                  Mark paid
-                </Button>
-              </form>
+              <MarkPaidDialog
+                payment={payment}
+                categories={categories}
+                trigger={
+                  <Button type="button" size="sm" variant="secondary">
+                    Mark paid
+                  </Button>
+                }
+              />
             ) : null}
 
             <form action={toggleRecurringPaymentAction}>

@@ -57,3 +57,38 @@ export async function getRecurringPayments(
     };
   });
 }
+
+export type UpcomingBill = {
+  id: string;
+  name: string;
+  amount: string;
+  nextDueDate: string;
+  status: RecurringStatus;
+};
+
+/** Active payments due soonest, including overdue ones. */
+export async function getUpcomingBills(
+  userId: string,
+  limit = 5,
+): Promise<UpcomingBill[]> {
+  const rows = await prisma.recurringPayment.findMany({
+    where: { userId, isActive: true },
+    orderBy: { nextDueDate: "asc" },
+    take: limit,
+    select: { id: true, name: true, amount: true, nextDueDate: true },
+  });
+
+  const today = todayISODate();
+
+  return rows.map((row) => {
+    const nextDueDate = toISODate(row.nextDueDate);
+
+    return {
+      id: row.id,
+      name: row.name,
+      amount: row.amount.toFixed(2),
+      nextDueDate,
+      status: recurringStatus(nextDueDate, today, true),
+    };
+  });
+}
