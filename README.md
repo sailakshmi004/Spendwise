@@ -104,6 +104,21 @@ Amount and month invariants are enforced with `CHECK` constraints.
   composite `(categoryId, userId)` foreign key also blocks cross-user categories
   at the database level.
 
+## CSV export and import
+
+- **Export** from `/transactions` downloads the current filtered view as CSV
+  (`date,type,amount,category,description`). The route validates the session
+  (401 when signed out) and caps at 10,000 rows.
+- **Import** at `/transactions/import`: upload a CSV, review the parsed preview,
+  choose default expense/income categories, then import. Headers are matched
+  case-insensitively and accept `date` (YYYY-MM-DD or DD/MM/YYYY), `amount` (or
+  `debit`/`credit`), and optional `description`, `category`, `type`.
+- Negative amounts and debit columns map to expenses; a `type` column wins over
+  the sign.
+- Rows identical to an existing transaction (same date, type, amount, category
+  and description) are skipped, so re-importing the same file is safe.
+- The server re-validates every row and caps the import at 2,000 rows.
+
 ## Dashboard
 
 - Month selector in the URL (`/dashboard?month=2026-11`), defaulting to the
@@ -277,4 +292,5 @@ and deletes them afterwards. It needs `DATABASE_URL` and runs with
 - Phase 12: Google sign-in and connected accounts — done
 - Phase 13: record-expense on mark paid, password/sessions, upcoming bills, budget copy — done
 - Phase 14: dark mode and toast notifications — done
+- Phase 15: CSV export and import — done
 - Remaining: deployment (Phase 10 guide)

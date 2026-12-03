@@ -89,3 +89,19 @@ export async function getCategoriesWithUsage(
     };
   });
 }
+
+export type SimpleCategoryOption = {
+  id: string;
+  name: string;
+  color: string | null;
+};
+
+export async function getIncomeCategoryOptions(
+  userId: string,
+): Promise<SimpleCategoryOption[]> {
+  return prisma.category.findMany({
+    where: { userId, type: "INCOME" },
+    orderBy: { name: "asc" },
+    select: { id: true, name: true, color: true },
+  });
+}

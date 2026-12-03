@@ -36,6 +36,15 @@ export default async function TransactionsPage({
   ]);
 
   const filtersActive = hasActiveFilters(filters);
+
+  const exportParams = new URLSearchParams();
+  if (filters.q) exportParams.set("q", filters.q);
+  if (filters.type) exportParams.set("type", filters.type);
+  if (filters.categoryId) exportParams.set("categoryId", filters.categoryId);
+  if (filters.month) exportParams.set("month", filters.month);
+  const exportQuery = exportParams.toString();
+  const exportHref = `/api/transactions/export${exportQuery ? `?${exportQuery}` : ""}`;
+
   const addButton = (
     <TransactionFormDialog
       categories={categories}
@@ -53,7 +62,19 @@ export default async function TransactionsPage({
       <PageHeader
         title="Transactions"
         description="Every income and expense you record, newest first."
-        actions={addButton}
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <Button asChild variant="outline">
+              <a href={exportHref} download>
+                Export CSV
+              </a>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/transactions/import">Import CSV</Link>
+            </Button>
+            {addButton}
+          </div>
+        }
       />
 
       <div className="space-y-4">

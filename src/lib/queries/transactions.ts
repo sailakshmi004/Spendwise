@@ -175,3 +175,29 @@ export async function getRecentTransactions(
 
   return rows.map(toListItem);
 }
+
+/** All matching rows for a CSV export, with a hard safety cap. */
+export const EXPORT_ROW_LIMIT = 10000;
+
+export async function getTransactionsForExport(
+  userId: string,
+  filters: TransactionFilters,
+): Promise<TransactionListItem[]> {
+  const where = buildWhere(userId, filters);
+
+  const rows = await prisma.transaction.findMany({
+    where,
+    orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+    take: EXPORT_ROW_LIMIT,
+    select: {
+      id: true,
+      type: true,
+      amount: true,
+      description: true,
+      date: true,
+      category: { select: { id: true, name: true, color: true } },
+    },
+  });
+
+  return rows.map(toListItem);
+}
