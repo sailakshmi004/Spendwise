@@ -15,12 +15,28 @@ import { prisma } from "./prisma";
  *   from auth responses into Next.js cookies, which is required because we call
  *   `auth.api.*` from Server Actions instead of from the browser.
  * - Email verification is disabled for v1: there is no mail server.
+ * - Google sign-in is enabled only when GOOGLE_CLIENT_ID and
+ *   GOOGLE_CLIENT_SECRET are present. Better Auth keeps one `account` row per
+ *   provider, so password and Google sign-in can coexist.
+ * - Implicit account linking keeps its secure default: an existing local user
+ *   must have a verified email before a Google identity is linked to it.
  */
+const socialProviders =
+  env.googleClientId && env.googleClientSecret
+    ? {
+        google: {
+          clientId: env.googleClientId,
+          clientSecret: env.googleClientSecret,
+        },
+      }
+    : {};
+
 export const auth = betterAuth({
   appName: "SpendWise",
   baseURL: env.appUrl,
   secret: env.authSecret,
   database: prismaAdapter(prisma, { provider: "postgresql" }),
+  socialProviders,
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 8,

@@ -26,7 +26,7 @@ if (authSecret.length < 32) {
   throw new Error("BETTER_AUTH_SECRET must be at least 32 characters");
 }
 
-const appUrl = process.env.BETTER_AUTH_URL ?? "http://localhost:3001";
+const appUrl = process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
 
 try {
   new URL(appUrl);
@@ -34,10 +34,17 @@ try {
   throw new Error("BETTER_AUTH_URL must be an absolute URL");
 }
 
+const googleClientId = process.env.GOOGLE_CLIENT_ID?.trim() || null;
+const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim() || null;
+
 export const env = {
   databaseUrl,
   authSecret,
   appUrl,
   nodeEnv: process.env.NODE_ENV ?? "development",
   isProduction: process.env.NODE_ENV === "production",
+  googleClientId,
+  googleClientSecret,
+  /** Google sign-in is optional: the button is hidden when it is not configured. */
+  googleEnabled: Boolean(googleClientId && googleClientSecret),
 } as const;

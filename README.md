@@ -50,6 +50,14 @@ Port 3001 is used because port 3000 is already taken on this machine.
   `requireUser()`. Every protected page and every Server Action derives the user
   from that session; a `userId` from the client is never trusted.
 - Email verification is disabled for v1 because there is no mail server.
+- Google sign-in is optional. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`
+  to enable the "Continue with Google" button; without them it is hidden.
+  Register `http://localhost:3001/api/auth/callback/google` (and the production
+  URL) as an authorized redirect URI in Google Cloud.
+- Password and Google sign-in coexist: Better Auth stores one `account` row per
+  provider. Implicit linking to an existing password account requires a
+  verified email, so a password user must sign in first to link Google. The
+  sign-in page explains this if Google reports it.
 
 ## Conventions that are easy to break
 

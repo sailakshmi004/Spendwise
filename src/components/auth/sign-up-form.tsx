@@ -16,10 +16,11 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { GoogleButton } from "@/components/auth/google-button";
 import { signUpAction } from "@/lib/actions/auth";
 import { signUpSchema, type SignUpInput } from "@/lib/validations/auth";
 
-export function SignUpForm() {
+export function SignUpForm({ googleEnabled }: { googleEnabled: boolean }) {
   const [isPending, startTransition] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -57,6 +58,17 @@ export function SignUpForm() {
         </CardDescription>
       </CardHeader>
       <CardContent>
+        {googleEnabled ? (
+          <>
+            <GoogleButton onError={setFormError} />
+            <div className="my-4 flex items-center gap-3">
+              <span className="h-px flex-1 bg-border" />
+              <span className="text-xs text-muted-foreground">or</span>
+              <span className="h-px flex-1 bg-border" />
+            </div>
+          </>
+        ) : null}
+
         <form onSubmit={onSubmit} noValidate className="space-y-4">
           {formError ? (
             <Alert variant="destructive">

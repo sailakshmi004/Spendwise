@@ -16,12 +16,19 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { GoogleButton } from "@/components/auth/google-button";
 import { signInAction } from "@/lib/actions/auth";
 import { signInSchema, type SignInInput } from "@/lib/validations/auth";
 
-export function SignInForm() {
+export function SignInForm({
+  googleEnabled,
+  initialError,
+}: {
+  googleEnabled: boolean;
+  initialError?: string | null;
+}) {
   const [isPending, startTransition] = useTransition();
-  const [formError, setFormError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(initialError ?? null);
 
   const form = useForm<SignInInput>({
     resolver: zodResolver(signInSchema),
@@ -57,6 +64,17 @@ export function SignInForm() {
         </CardDescription>
       </CardHeader>
       <CardContent>
+        {googleEnabled ? (
+          <>
+            <GoogleButton onError={setFormError} />
+            <div className="my-4 flex items-center gap-3">
+              <span className="h-px flex-1 bg-border" />
+              <span className="text-xs text-muted-foreground">or</span>
+              <span className="h-px flex-1 bg-border" />
+            </div>
+          </>
+        ) : null}
+
         <form onSubmit={onSubmit} noValidate className="space-y-4">
           {formError ? (
             <Alert variant="destructive">
