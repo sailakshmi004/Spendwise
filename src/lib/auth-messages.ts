@@ -29,3 +29,28 @@ export function googleSignInErrorMessage(
 
   return "Google sign-in failed. Please try again.";
 }
+
+/** Maps connection (account linking) errors shown on /settings. */
+export function accountLinkErrorMessage(
+  code: string | null | undefined,
+): string | null {
+  if (!code) {
+    return null;
+  }
+
+  const normalized = code.toLowerCase();
+
+  if (normalized.includes("different_user") || normalized.includes("already_linked")) {
+    return "This Google account is already connected to a different SpendWise user.";
+  }
+
+  if (normalized.includes("access_denied")) {
+    return "Connecting Google was cancelled.";
+  }
+
+  if (normalized.includes("state")) {
+    return "The connection link expired. Please try again.";
+  }
+
+  return "Could not connect Google. Please try again.";
+}

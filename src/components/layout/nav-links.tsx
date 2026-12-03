@@ -5,6 +5,7 @@ import {
   LayoutDashboard,
   PiggyBank,
   Repeat,
+  Settings,
   Tags,
   Target,
 } from "lucide-react";
@@ -20,6 +21,7 @@ const NAV_ITEMS = [
   { href: "/goals", label: "Goals", icon: Target },
   { href: "/recurring", label: "Recurring", icon: Repeat },
   { href: "/categories", label: "Categories", icon: Tags },
+  { href: "/settings", label: "Settings", icon: Settings },
 ] as const;
 
 type NavLinksProps = {

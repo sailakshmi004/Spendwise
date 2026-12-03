@@ -136,6 +136,19 @@ Amount and month invariants are enforced with `CHECK` constraints.
 - Goals whose target date has passed and are not complete are marked "Overdue".
 - The dashboard savings card sums the saved amounts across all goals.
 
+## Connected accounts
+
+`/settings` lists how an account can sign in and lets a signed-in user connect
+Google to the account they are already using.
+
+- The list comes from the `account` table (one row per provider).
+- "Connect Google" uses Better Auth's `linkSocial`, so existing data stays on
+  the same user.
+- Disconnecting is refused while it would leave no sign-in method, both in the
+  UI and on the server (and Better Auth enforces the same rule).
+- Linking an email/password account is the safe way to merge the two methods:
+  implicit linking at sign-in is blocked for unverified local emails.
+
 ## Categories
 
 - Every account starts with 18 seeded categories (4 income, 14 expense).
@@ -241,4 +254,5 @@ and deletes them afterwards. It needs `DATABASE_URL` and runs with
 - Phase 8: recurring payments (schedule, mark paid, pause, reminders) — done
 - Phase 9: hardening (audits, a11y fixes, 404, integration tests, docs) — done
 - Phase 11: category management — done
+- Phase 12: Google sign-in and connected accounts — done
 - Remaining: deployment (Phase 10 guide)
