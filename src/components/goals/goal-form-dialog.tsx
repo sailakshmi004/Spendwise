@@ -28,6 +28,7 @@ import {
   savingsGoalFormSchema,
   type SavingsGoalFormInput,
 } from "@/lib/validations/savings-goal";
+import { toast } from "sonner";
 
 type GoalFormDialogProps = {
   trigger: React.ReactNode;
@@ -105,6 +106,7 @@ export function GoalFormDialog({ trigger, goal }: GoalFormDialogProps) {
       }
 
       setOpen(false);
+      toast.success(isEdit ? "Goal updated" : "Goal added");
       form.reset(defaultsFor(goal));
       router.refresh();
     });

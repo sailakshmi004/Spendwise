@@ -30,6 +30,7 @@ import {
   categoryFormSchema,
   type CategoryFormInput,
 } from "@/lib/validations/category";
+import { toast } from "sonner";
 
 type CategoryFormDialogProps = {
   trigger: React.ReactNode;
@@ -96,6 +97,7 @@ export function CategoryFormDialog({ trigger, category }: CategoryFormDialogProp
       }
 
       setOpen(false);
+      toast.success(isEdit ? "Category updated" : "Category added");
       form.reset(defaultsFor(category));
       router.refresh();
     });

@@ -26,6 +26,7 @@ import {
   budgetFormSchema,
   type BudgetFormInput,
 } from "@/lib/validations/budget";
+import { toast } from "sonner";
 
 type ExpenseCategory = { id: string; name: string; color: string | null };
 
@@ -98,6 +99,7 @@ export function BudgetFormDialog({
       }
 
       setOpen(false);
+      toast.success(isEdit ? "Budget updated" : "Budget added");
       form.reset(defaultsFor(month, budget));
       router.refresh();
     });

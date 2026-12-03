@@ -8,6 +8,7 @@ savings goals, and recurring payments.
 - Next.js 16 (App Router) + React 19 + TypeScript
 - Tailwind CSS 4 + shadcn/ui + Lucide icons
 - Recharts for dashboard charts
+- next-themes for light/dark mode; sonner for toast notifications
 - PostgreSQL + Prisma 7 (driver adapter `@prisma/adapter-pg`)
 - Better Auth (email + password, sessions in PostgreSQL)
 
@@ -163,6 +164,15 @@ Google to the account they are already using.
 - Duplicate names per type are rejected (case-insensitive check plus the unique
   constraint).
 
+## Theme and notifications
+
+- A light/dark toggle sits in the sidebar footer and the mobile header. The first
+  visit follows the operating system setting; the choice is stored locally and
+  applied before the first paint, so there is no flash.
+- Creates, updates, deletes, budget copies, password changes, and session
+  sign-outs report success or failure with a toast. Form validation errors stay
+  inline next to the field.
+
 ## Password and sessions
 
 - `/settings` lets a password account change its password (current password
@@ -266,4 +276,5 @@ and deletes them afterwards. It needs `DATABASE_URL` and runs with
 - Phase 11: category management — done
 - Phase 12: Google sign-in and connected accounts — done
 - Phase 13: record-expense on mark paid, password/sessions, upcoming bills, budget copy — done
+- Phase 14: dark mode and toast notifications — done
 - Remaining: deployment (Phase 10 guide)

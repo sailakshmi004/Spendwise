@@ -110,6 +110,7 @@ export function BudgetList({
                 title="Delete budget?"
                 description="This removes the budget for this category and month. Transactions are not affected."
                 confirmLabel="Delete"
+                successMessage="Budget deleted"
                 action={deleteBudgetAction}
                 fields={{ id: item.id }}
               />

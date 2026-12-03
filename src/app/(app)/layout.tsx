@@ -3,6 +3,7 @@ import { LogOut } from "lucide-react";
 import { Brand } from "@/components/layout/brand";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { NavLinks } from "@/components/layout/nav-links";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { signOutAction } from "@/lib/actions/auth";
 import { requireUser } from "@/lib/session";
@@ -33,12 +34,15 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </div>
 
         <div className="shrink-0 border-t p-3">
-          <p
-            className="mb-2 truncate px-1 text-xs text-muted-foreground"
-            title={user.email}
-          >
-            {user.email}
-          </p>
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <p
+              className="truncate px-1 text-xs text-muted-foreground"
+              title={user.email}
+            >
+              {user.email}
+            </p>
+            <ThemeToggle />
+          </div>
           <form action={signOutAction}>
             <Button
               type="submit"
@@ -57,7 +61,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <header className="sticky top-0 z-40 flex h-14 items-center gap-2 border-b bg-background px-3 lg:hidden">
           <MobileNav />
           <Brand className="ml-1" />
-          <form action={signOutAction} className="ml-auto">
+          <ThemeToggle className="ml-auto" />
+          <form action={signOutAction}>
             <Button type="submit" variant="ghost" size="icon" aria-label="Sign out">
               <LogOut className="size-4" aria-hidden="true" />
             </Button>

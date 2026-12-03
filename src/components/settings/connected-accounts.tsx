@@ -80,6 +80,7 @@ export function ConnectedAccounts({
               title="Disconnect Google?"
               description="You will no longer be able to sign in with Google. Your password sign-in stays available."
               confirmLabel="Disconnect"
+              successMessage="Google disconnected"
               action={unlinkAccountAction}
               fields={{ accountId: google.id }}
             />

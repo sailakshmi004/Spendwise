@@ -118,6 +118,7 @@ export function RecurringList({
               title="Delete recurring payment?"
               description="This removes the payment and its schedule. Recorded transactions are not affected."
               confirmLabel="Delete"
+              successMessage="Payment deleted"
               action={deleteRecurringPaymentAction}
               fields={{ id: payment.id }}
             />

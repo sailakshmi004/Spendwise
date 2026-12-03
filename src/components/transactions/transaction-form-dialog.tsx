@@ -30,6 +30,7 @@ import {
   transactionFormSchema,
   type TransactionFormInput,
 } from "@/lib/validations/transaction";
+import { toast } from "sonner";
 
 type TransactionFormDialogProps = {
   categories: CategoryOption[];
@@ -125,6 +126,7 @@ export function TransactionFormDialog({
       }
 
       setOpen(false);
+      toast.success(isEdit ? "Transaction updated" : "Transaction added");
       form.reset(defaultsFor(transaction));
       router.refresh();
     });

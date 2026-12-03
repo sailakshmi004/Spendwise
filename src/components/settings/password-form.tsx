@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -22,7 +23,6 @@ import {
 function ChangePasswordForm() {
   const [isPending, startTransition] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
 
   const form = useForm<ChangePasswordInput>({
     resolver: zodResolver(changePasswordSchema),
@@ -33,7 +33,6 @@ function ChangePasswordForm() {
 
   const onSubmit = form.handleSubmit((values) => {
     setFormError(null);
-    setSaved(false);
 
     startTransition(async () => {
       const result = await changePasswordAction(values);
@@ -51,7 +50,7 @@ function ChangePasswordForm() {
       }
 
       form.reset();
-      setSaved(true);
+      toast.success("Password updated. Other sessions were signed out.");
     });
   });
 
@@ -62,12 +61,6 @@ function ChangePasswordForm() {
           <AlertDescription>{formError}</AlertDescription>
         </Alert>
       ) : null}
-      {saved ? (
-        <p className="text-sm text-emerald-700 dark:text-emerald-400" role="status">
-          Password updated. Other sessions were signed out.
-        </p>
-      ) : null}
-
       <div className="space-y-1.5">
         <Label htmlFor="current-password">Current password</Label>
         <Input
@@ -124,7 +117,6 @@ function ChangePasswordForm() {
 function SetPasswordForm() {
   const [isPending, startTransition] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
 
   const form = useForm<SetPasswordInput>({
     resolver: zodResolver(setPasswordSchema),
@@ -135,7 +127,6 @@ function SetPasswordForm() {
 
   const onSubmit = form.handleSubmit((values) => {
     setFormError(null);
-    setSaved(false);
 
     startTransition(async () => {
       const result = await setPasswordAction(values);
@@ -153,7 +144,7 @@ function SetPasswordForm() {
       }
 
       form.reset();
-      setSaved(true);
+      toast.success("Password set. You can now sign in with your email and password.");
     });
   });
 
@@ -164,12 +155,6 @@ function SetPasswordForm() {
           <AlertDescription>{formError}</AlertDescription>
         </Alert>
       ) : null}
-      {saved ? (
-        <p className="text-sm text-emerald-700 dark:text-emerald-400" role="status">
-          Password set. You can now sign in with your email and password.
-        </p>
-      ) : null}
-
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor="set-password">Password</Label>

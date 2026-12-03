@@ -106,6 +106,7 @@ export function GoalList({ items }: { items: SavingsGoalItem[] }) {
                   title="Delete savings goal?"
                   description="This removes the goal and its saved amount. Transactions are not affected."
                   confirmLabel="Delete"
+                  successMessage="Goal deleted"
                   action={deleteSavingsGoalAction}
                   fields={{ id: goal.id }}
                 />

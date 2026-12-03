@@ -23,6 +23,7 @@ import { formatINRNumber } from "@/lib/format";
 import type { ExpenseCategoryOption } from "@/lib/queries/categories";
 import type { RecurringPaymentItem } from "@/lib/queries/recurring-payments";
 import { FREQUENCY_LABELS } from "@/lib/recurring";
+import { toast } from "sonner";
 
 type MarkPaidDialogProps = {
   payment: RecurringPaymentItem;
@@ -72,6 +73,11 @@ export function MarkPaidDialog({
       }
 
       setOpen(false);
+      toast.success(
+        recordExpense
+          ? "Payment marked paid and expense recorded"
+          : "Payment marked paid",
+      );
       router.refresh();
     });
   }

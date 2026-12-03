@@ -31,6 +31,7 @@ import {
   recurringPaymentFormSchema,
   type RecurringPaymentFormInput,
 } from "@/lib/validations/recurring-payment";
+import { toast } from "sonner";
 
 type RecurringFormDialogProps = {
   categories: ExpenseCategoryOption[];
@@ -107,6 +108,7 @@ export function RecurringFormDialog({
       }
 
       setOpen(false);
+      toast.success(isEdit ? "Payment updated" : "Payment added");
       form.reset(defaultsFor(payment));
       router.refresh();
     });

@@ -79,6 +79,7 @@ export function CategoryList({ items }: { items: CategoryWithUsage[] }) {
                   title="Delete category?"
                   description={`This removes "${category.name}". It is not used by anything, so no records are affected.`}
                   confirmLabel="Delete"
+                  successMessage="Category deleted"
                   action={deleteCategoryAction}
                   fields={{ id: category.id }}
                 />

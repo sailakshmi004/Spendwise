@@ -1,13 +1,14 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { revokeOtherSessionsAction } from "@/lib/actions/account-security";
 
 export function SignOutOtherSessions() {
   const [isPending, startTransition] = useTransition();
-  const [status, setStatus] = useState<"idle" | "done" | "error">("idle");
+  const [failed, setFailed] = useState(false);
 
   return (
     <div className="flex flex-col gap-2">
@@ -18,10 +19,17 @@ export function SignOutOtherSessions() {
           size="sm"
           disabled={isPending}
           onClick={() => {
-            setStatus("idle");
+            setFailed(false);
             startTransition(async () => {
               const result = await revokeOtherSessionsAction();
-              setStatus(result.ok ? "done" : "error");
+
+              if (result.ok) {
+                toast.success("Other sessions signed out. This browser stays signed in.");
+                return;
+              }
+
+              setFailed(true);
+              toast.error("Could not sign out other sessions. Please try again.");
             });
           }}
         >
@@ -29,13 +37,7 @@ export function SignOutOtherSessions() {
         </Button>
       </div>
 
-      {status === "done" ? (
-        <p className="text-xs text-muted-foreground" role="status">
-          Other sessions were signed out. This browser stays signed in.
-        </p>
-      ) : null}
-
-      {status === "error" ? (
+      {failed ? (
         <p className="text-xs text-destructive" role="alert">
           Could not sign out other sessions. Please try again.
         </p>

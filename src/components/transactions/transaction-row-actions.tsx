@@ -36,6 +36,7 @@ export function TransactionRowActions({
         title="Delete transaction?"
         description="This permanently removes the transaction. This cannot be undone."
         confirmLabel="Delete"
+        successMessage="Transaction deleted"
         action={deleteTransactionAction}
         fields={{ id: transaction.id }}
       />
